@@ -2,7 +2,13 @@ import unittest
 import ssl
 from unittest.mock import Mock, patch
 
-from chatroom_client import ChatClient, format_incoming, valid_message, valid_username
+from chatroom_client import (
+    SERVER_CERTIFICATE,
+    ChatClient,
+    format_incoming,
+    valid_message,
+    valid_username,
+)
 
 
 class ChatroomClientTests(unittest.TestCase):
@@ -15,11 +21,15 @@ class ChatroomClientTests(unittest.TestCase):
 
         with (
             patch("chatroom_client.socket.create_connection", return_value=raw_socket),
-            patch("chatroom_client.ssl.create_default_context", return_value=context),
+            patch(
+                "chatroom_client.ssl.create_default_context",
+                return_value=context,
+            ) as create_context,
             patch("chatroom_client.threading.Thread") as thread,
         ):
             client.connect()
 
+        create_context.assert_called_once_with(cadata=SERVER_CERTIFICATE)
         context.wrap_socket.assert_called_once_with(
             raw_socket,
             server_hostname="chat.example.com",

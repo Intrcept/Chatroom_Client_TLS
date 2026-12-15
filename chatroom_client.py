@@ -17,6 +17,28 @@ MAX_MESSAGE_CHARS = 1000
 MAX_USERNAME_CHARS = 16
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9]+$")
 
+SERVER_CERTIFICATE = """\
+-----BEGIN CERTIFICATE-----
+MIIDBDCCAeygAwIBAgIUcTwY9CSnGc3Vs4ExnyQn1HbnAegwDQYJKoZIhvcNAQEL
+BQAwFDESMBAGA1UEAwwJbG9jYWxob3N0MB4XDTI2MTIxMDE4MDUzNFoXDTI3MTIx
+MDE4MDUzNFowFDESMBAGA1UEAwwJbG9jYWxob3N0MIIBIjANBgkqhkiG9w0BAQEF
+AAOCAQ8AMIIBCgKCAQEAsB521pF/McUUmOcs0+JzyO/8vSeZ7VPpyecB+GsMdnYM
+EFYaV27MT+IAo2k+p5OyU20h9P3IIGs8N7m/t6UYVRMIU7N+iPQjCOxSJYHj1dPT
+RwgaiKJbJeYdu9H3+WcaK7gbN7KelihqNoxXYRioiNyzKlLT+pF8NPSTP41Un7If
+Yg3Bcvmzt7saBoymQ1f2GWn0Toh5p19C+WlV2VIIKtELKva69RW/fo/VdrRHosu2
+E38IyVf8MZdPDHJMWOxRpk3BYpIp8+y+oAh+h3YcRj5LsvQbs/ilGvb6sNamRGMc
+16br6t0w2U2itR6XYOmBbi6DBp0WBuh/D+BEoGncKQIDAQABo04wTDAdBgNVHQ4E
+FgQUOl/Y6/uSXLHt5kUv/Hub/0J61WMwDwYDVR0TAQH/BAUwAwEB/zAaBgNVHREE
+EzARgglsb2NhbGhvc3SHBH8AAAEwDQYJKoZIhvcNAQELBQADggEBAIcRHnolkcnO
+JgUJ7+eo8l3sDoQYW/9IRKHrG7Ix97jIUwE1dCtJCnnX8HgTdIcf0RKdkOcqooaV
++H/4QWogRHcoUH8uC+ufOGGCUXPTvZ1eTK4vCXl3/Pdw25xljQiy1xM5oUAVWDKV
+ecupeUfCRhXmscdnXeP8HYNHFHaoNeiC/7mkY9cc90Z/7rnpIY2RTQKcg5EP30S0
+MX6zbFmWzlfK3YiTME3clRxdK7a2oraCHk13gFXBisIOs3QhYMv5GqMvK19lAXnP
+2+UDGZWdvGcSIEAjqnRPRT6J08qEF2mMXySVimlp3VgB4jOoIpjOQmh2Frtu3G1D
+3d1aP8199tM=
+-----END CERTIFICATE-----
+"""
+
 STATUS_MESSAGES = {
     100: "joined the chatroom",
     101: "username is already in use",
@@ -82,7 +104,8 @@ class ChatClient:
     def connect(self) -> None:
         raw_socket = socket.create_connection((self.host, self.port))
         try:
-            self.socket = ssl.create_default_context().wrap_socket(
+            context = ssl.create_default_context(cadata=SERVER_CERTIFICATE)
+            self.socket = context.wrap_socket(
                 raw_socket,
                 server_hostname=self.host,
             )

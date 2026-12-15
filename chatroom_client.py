@@ -6,6 +6,7 @@ import argparse
 import queue
 import re
 import socket
+import ssl
 import threading
 from typing import Optional
 
@@ -79,7 +80,15 @@ class ChatClient:
         self._closed = threading.Event()
 
     def connect(self) -> None:
-        self.socket = socket.create_connection((self.host, self.port))
+        raw_socket = socket.create_connection((self.host, self.port))
+        try:
+            self.socket = ssl.create_default_context().wrap_socket(
+                raw_socket,
+                server_hostname=self.host,
+            )
+        except OSError:
+            raw_socket.close()
+            raise
         self._reader = threading.Thread(target=self._read_loop, daemon=True)
         self._reader.start()
 
